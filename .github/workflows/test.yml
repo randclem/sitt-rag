@@ -12,15 +12,16 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          python-version: "3.13"   # pins the interpreter uv uses
 
       - name: Set up Python
         run: uv python install
 
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --all-extras --dev
 
       - name: Run pytest
         run: uv run pytest
