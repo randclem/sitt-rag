@@ -1,0 +1,79 @@
+description: Prompt Foo Tests for SITT RAG MCP Server
+
+prompts: 
+  - 'Use the sitt-rag tools to answer: What is a {{cryptid}}?'
+
+providers: 
+  - id: anthropic:claude-agent-sdk
+    config: 
+      apiKeyRequired: false
+      working_dir: ./src
+      mcp:
+        servers:
+          - command: /home/randall/Documents/code/sitt-rag/.venv/bin/sitt-rag-server
+            #args: [./sitt_rag/server.py]
+            name: sitt-rag
+      strict_mcp_config: true
+      custom_allowed_tools: ['mcp__sitt-rag__get_cryptid', 'mcp__sitt-rag__search_cryptid_lore', 'mcp__sitt__list_cryptids']
+
+defaultTest:
+  options:
+    provider: anthropic:claude-agent-sdk
+  assert:
+    - type: javascript
+      value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name.startsWith('mcp__sitt-rag__'))"
+
+tests:
+  - vars:
+      cryptid: 'Chupacabra'
+    assert:
+      - type: llm-rubric
+        value: "States that the name means goat-sucker"
+  - vars:
+      cryptid: 'Bigfoot'
+    assert:
+      - type: llm-rubric
+        value: "States that it is hairy, large, hominid from the Pacific Northwest"
+  - vars:
+      cryptid: 'Almas'
+    assert:
+      - type: llm-rubric
+        value: "States that it is hairy, mythic, hominid from the Caucasus and Turkish legend"
+  - vars:
+      cryptid: 'Amomongo'
+    assert:
+      - type: llm-rubric
+        value: "States that it is man-sized ape from Philippine folklore"
+  - vars:
+      cryptid: 'Bukit Timah Monkey Man'
+    assert:
+      - type: llm-rubric
+        value: "States that it is a forest dweller in Singapore"
+  - vars:
+      cryptid: 'Chatawa Monster'
+    assert:
+      - type: llm-rubric
+        value: "States that lives in the swamps of Mississippi and resembles Bigfoot"
+  - vars:
+      cryptid: 'Chuchunya'
+    assert:
+      - type: llm-rubric
+        value: "States it is six to seven feet tall.  Lives in Russia"
+  - vars:
+      cryptid: 'Ebu gogo'
+    assert:
+      - type: llm-rubric
+        value: "states that they are human-like creatures that live in Indonesia. Ebu means grandparent."
+  # - vars:
+  #     cryptid: ''
+  #   assert:
+  #     - type: llm-rubric
+  #       value: ""
+
+
+
+
+
+
+
+
