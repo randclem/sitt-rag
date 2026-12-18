@@ -10,11 +10,11 @@ providers:
       working_dir: ./src
       mcp:
         servers:
-          - command: /home/randall/Documents/code/sitt-rag/.venv/bin/sitt-rag-server
-            #args: [./sitt_rag/server.py]
+          - command: ../.venv/bin/sitt-rag-server
+            args: []
             name: sitt-rag
       strict_mcp_config: true
-      custom_allowed_tools: ['mcp__sitt-rag__get_cryptid', 'mcp__sitt-rag__search_cryptid_lore', 'mcp__sitt__list_cryptids']
+      custom_allowed_tools: ['mcp__sitt-rag__get_cryptid', 'mcp__sitt-rag__search_cryptid_lore', 'mcp__sitt-rag__list_cryptids']
 
 defaultTest:
   options:
