@@ -1,0 +1,91 @@
+description: Prompt Foo Tests for SITT RAG MCP Server
+
+prompts: 
+  - 'Use the sitt-rag tools to answer: What is a {{cryptid}}?'
+
+providers:
+  # Ollama's native provider (ollama:chat:*) has no MCP support: it ignores `mcp`
+  # and never executes tools, it just returns the raw tool_calls array. The OpenAI
+  # provider pointed at Ollama's OpenAI-compatible endpoint does run MCP tools.
+  - id: openai:chat:llama3.2:3b
+    label: llama3.2-3b+sitt-rag
+    config:
+      apiBaseUrl: http://localhost:11434/v1
+      apiKey: ollama
+      temperature: 0
+      mcp:
+        enabled: true
+        server:
+          name: sitt-rag
+          command: .venv/bin/sitt-rag-server
+          args: []
+
+defaultTest:
+  options:
+    # Grader gets its own plain config (no tools) so it answers with JSON text
+    # instead of a tool call.
+    provider:
+      id: ollama:chat:llama3.2:3b
+      config:
+        temperature: 0
+        passthrough:
+          format: json
+  assert:
+    # The OpenAI provider returns "MCP Tool Result (<tool>): ..." when a tool ran.
+    - type: contains
+      value: 'MCP Tool Result ('
+
+tests:
+  - vars:
+      cryptid: 'Chupacabra'
+    assert:
+      - type: llm-rubric
+        value: "States that the name means goat-sucker"
+  - vars:
+      cryptid: 'Bigfoot'
+    assert:
+      - type: llm-rubric
+        value: "States that it is hairy, large, hominid from the Pacific Northwest"
+  - vars:
+      cryptid: 'Almas'
+    assert:
+      - type: llm-rubric
+        value: "States that it is hairy, mythic, hominid from the Caucasus and Turkish legend"
+  - vars:
+      cryptid: 'Amomongo'
+    assert:
+      - type: llm-rubric
+        value: "States that it is man-sized ape from Philippine folklore"
+  - vars:
+      cryptid: 'Bukit Timah Monkey Man'
+    assert:
+      - type: llm-rubric
+        value: "States that it is a forest dweller in Singapore"
+  - vars:
+      cryptid: 'Chatawa Monster'
+    assert:
+      - type: llm-rubric
+        value: "States that lives in the swamps of Mississippi and resembles Bigfoot"
+  - vars:
+      cryptid: 'Chuchunya'
+    assert:
+      - type: llm-rubric
+        value: "States it is six to seven feet tall.  Lives in Russia"
+  - vars:
+      cryptid: 'Ebu gogo'
+    assert:
+      - type: llm-rubric
+        value: "states that they are human-like creatures that live in Indonesia. Ebu means grandparent."
+  # - vars:
+  #     cryptid: ''
+  #   assert:
+  #     - type: llm-rubric
+  #       value: ""
+
+
+
+
+
+
+
+
